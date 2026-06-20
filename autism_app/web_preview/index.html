@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星星训练营 — 自闭症家庭干预训练平台</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --coral: #FF6B6B;
+  --sky: #4ECDC4;
+  --sunshine: #FFE66D;
+  --lavender: #A78BFA;
+  --success: #4CAF50;
+  --error: #E53935;
+  --warning: #FF9800;
+  --text: #2D3436;
+  --text2: #636E72;
+  --text3: #B2BEC3;
+  --child-bg: #FFF8F0;
+  --parent-bg: #F5F7FA;
+  --parent-primary: #2D5A8E;
+  --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--child-bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========== HEADER / MODE SWITCH ========== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: white;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo .star { font-size: 28px; }
+.mode-tabs {
+  display: flex;
+  background: #f0f0f0;
+  border-radius: 30px;
+  padding: 3px;
+  gap: 2px;
+}
+.mode-tab {
+  padding: 8px 20px;
+  border-radius: 28px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--transition);
+  background: transparent;
+  color: var(--text2);
+}
+.mode-tab.active {
+  background: white;
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ========== CHILD MODE ========== */
+.child-mode { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+.child-mode.visible { display: block; }
+
+.child-greeting {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.6s ease;
+}
+
+.progress-bar-wrap {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.progress-bar-wrap .icon {
+  font-size: 36px;
+  flex-shrink: 0;
+}
+.progress-info { flex: 1; }
+.progress-label {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.progress-track {
+  height: 10px;
+  background: #eee;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky), var(--coral));
+  border-radius: 5px;
+  transition: width 0.8s ease;
+  width: 35%;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 24px 0 14px;
+}
+
+.module-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.module-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+.module-card:active { transform: scale(0.98); }
+.module-card .card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.module-card .card-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.module-card .card-title {
+  font-size: 18px; font-weight: 700;
+}
+.module-card .card-sub {
+  font-size: 13px; color: var(--text2);
+}
+.module-card .card-level {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.module-card .card-actions {
+  display: flex;
+  gap: 10px;
+}
+.module-card .sub-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.module-card .sub-btn:hover { filter: brightness(0.95); }
+
+/* ========== TRAINING GAME ========== */
+.training-screen { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+.training-screen.visible { display: block; }
+
+.training-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.training-progress {
+  flex: 1;
+  margin: 0 16px;
+}
+.training-progress .track {
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.training-progress .fill {
+  height: 100%;
+  background: var(--sky);
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+.progress-text {
+  font-size: 13px;
+  color: var(--text2);
+  text-align: center;
+  margin-top: 4px;
+}
+.back-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #eee;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.question-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 20px;
+  animation: fadeInUp 0.4s ease;
+}
+.question-text {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.option-btn {
+  background: white;
+  border: 3px solid #eee;
+  border-radius: 18px;
+  padding: 24px 16px;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.option-btn:hover { border-color: var(--sky); }
+.option-btn:active { transform: scale(0.95); }
+.option-btn .opt-icon { font-size: 36px; }
+.option-btn.correct {
+  border-color: var(--success);
+  background: #E8F5E9;
+  animation: pulse 0.5s ease;
+}
+.option-btn.wrong {
+  border-color: var(--error);
+  background: #FFEBEE;
+  animation: shake 0.4s ease;
+}
+.option-btn.reveal-correct {
+  border-color: var(--success);
+  background: #E8F5E9;
+}
+
+/* ========== COMPLETION SCREEN ========== */
+.completion-screen { display: none; }
+.completion-screen.visible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  animation: fadeInUp 0.6s ease;
+}
+.completion-stars {
+  font-size: 60px;
+  margin-bottom: 16px;
+  animation: bounceIn 0.8s ease;
+}
+.completion-msg {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.completion-score {
+  font-size: 18px;
+  color: var(--text2);
+  margin-bottom: 28px;
+}
+.completion-btns {
+  display: flex;
+  gap: 12px;
+}
+.completion-btns button {
+  padding: 14px 32px;
+  border-radius: 30px;
+  border: none;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-primary {
+  background: var(--coral);
+  color: white;
+}
+.btn-secondary {
+  background: #eee;
+  color: var(--text2);
+}
+
+/* ========== PARENT MODE ========== */
+.parent-mode { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+.parent-mode.visible { display: block; }
+
+/* Auth Screen */
+.auth-screen { display: none; }
+.auth-screen.visible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  animation: fadeInUp 0.5s ease;
+}
+.auth-icon {
+  width: 80px; height: 80px;
+  border-radius: 20px;
+  background: rgba(45,90,142,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+.auth-title { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.auth-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.auth-input {
+  width: 100%;
+  max-width: 300px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  border: 2px solid #ddd;
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: 8px;
+  transition: border-color 0.2s;
+}
+.auth-input:focus { outline: none; border-color: var(--parent-primary); }
+.auth-error { color: var(--error); font-size: 13px; margin-bottom: 12px; min-height: 20px; }
+.auth-btn {
+  width: 100%;
+  max-width: 300px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--parent-primary);
+  color: white;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.auth-btn:hover { opacity: 0.9; }
+
+/* Dashboard */
+.dashboard { display: none; }
+.dashboard.visible { display: block; animation: fadeInUp 0.5s ease; }
+
+.dash-appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.dash-title { font-size: 22px; font-weight: 800; }
+
+.user-card, .stat-card, .chart-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--card-shadow);
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.user-avatar {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: rgba(45,90,142,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.user-name { font-size: 20px; font-weight: 800; }
+.user-meta { font-size: 13px; color: var(--text2); }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.stat-item {
+  text-align: center;
+  padding: 12px;
+}
+.stat-value { font-size: 24px; font-weight: 800; }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+.chart-title {
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.level-row {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 10px;
+}
+.level-badge {
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.level-badge .lbl { font-size: 11px; color: var(--text2); }
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.action-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.action-card:hover { transform: translateY(-2px); }
+
+/* Plan Page */
+.plan-page { display: none; }
+.plan-page.visible { display: block; animation: fadeInUp 0.5s ease; }
+
+.plan-day {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--card-shadow);
+}
+.plan-day.today { border: 2px solid var(--parent-primary); }
+.plan-day-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.plan-day-badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(45,90,142,0.1);
+  color: var(--parent-primary);
+}
+.plan-day.today .plan-day-badge {
+  background: var(--parent-primary);
+  color: white;
+}
+.plan-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.plan-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+/* Settings */
+.settings-page { display: none; }
+.settings-page.visible { display: block; animation: fadeInUp 0.5s ease; }
+
+.setting-item {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  box-shadow: var(--card-shadow);
+}
+.setting-label {
+  font-size: 14px; color: var(--text2);
+  margin-bottom: 8px;
+}
+.setting-value {
+  font-size: 18px; font-weight: 700;
+}
+.setting-slider {
+  width: 100%;
+  margin-top: 8px;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  outline: none;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 999;
+  animation: fadeInUp 0.3s ease;
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes bounceIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 998;
+}
+.confetti-piece {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 3px;
+  animation: confettiFall 2s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+  .options-grid { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr; }
+  .module-card .card-actions { flex-direction: column; }
+  .question-text { font-size: 22px; }
+  .option-btn { font-size: 18px; padding: 18px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo"><span class="star">⭐</span>星星训练营</div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('child')">儿童模式</button>
+    <button class="mode-tab" onclick="switchMode('parent')">家长模式</button>
+  </div>
+</div>
+
+<!-- ==================== CHILD MODE ==================== -->
+<div id="childMode" class="child-mode visible">
+  <!-- Home -->
+  <div id="childHome">
+    <div class="child-greeting">你好，小宝！🌟</div>
+    <div class="progress-bar-wrap">
+      <span class="icon">⏱️</span>
+      <div class="progress-info">
+        <div class="progress-label">今日训练 12 / 30 分钟</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: 40%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">今天想练什么？</div>
+    <div class="module-cards" id="moduleCards"></div>
+  </div>
+
+  <!-- Training Game -->
+  <div id="trainingScreen" class="training-screen">
+    <div class="training-header">
+      <button class="back-btn" onclick="endTraining()">✕</button>
+      <div class="training-progress">
+        <div class="track"><div class="fill" id="trainProgress" style="width: 0%"></div></div>
+        <div class="progress-text" id="trainProgressText">0 / 5</div>
+      </div>
+    </div>
+    <div id="questionArea"></div>
+    <div id="completionArea" class="completion-screen"></div>
+  </div>
+</div>
+
+<!-- ==================== PARENT MODE ==================== -->
+<div id="parentMode" class="parent-mode">
+  <!-- Auth -->
+  <div id="authScreen" class="auth-screen visible">
+    <div class="auth-icon">🛡️</div>
+    <div class="auth-title">家长验证</div>
+    <div class="auth-sub">请输入 PIN 码进入管理中心</div>
+    <input type="password" id="pinInput" class="auth-input" maxlength="6" placeholder="······" inputmode="numeric" onkeydown="if(event.key==='Enter')verifyPin()">
+    <div class="auth-error" id="authError"></div>
+    <button class="auth-btn" onclick="verifyPin()">验证</button>
+    <button style="margin-top:12px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px" onclick="setupAccount()">首次使用？创建账户</button>
+  </div>
+
+  <!-- Setup -->
+  <div id="setupScreen" class="auth-screen" style="display:none">
+    <div class="auth-icon">👶</div>
+    <div class="auth-title">创建账户</div>
+    <div class="auth-sub">设置孩子信息和家长 PIN 码</div>
+    <input type="text" id="setupName" class="auth-input" placeholder="孩子昵称" style="letter-spacing:normal;margin-bottom:10px">
+    <input type="password" id="setupPin" class="auth-input" maxlength="6" placeholder="设置 PIN 码" inputmode="numeric" style="margin-bottom:10px">
+    <div class="auth-error" id="setupError"></div>
+    <button class="auth-btn" onclick="doSetup()">创建账户</button>
+    <button style="margin-top:12px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px" onclick="showAuth()">返回登录</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="dashboard">
+    <div class="dash-appbar">
+      <div class="dash-title">训练看板</div>
+      <button class="back-btn" onclick="switchPage('settings')">⚙️</button>
+    </div>
+    <div class="user-card">
+      <div class="user-avatar">👶</div>
+      <div>
+        <div class="user-name" id="dashName">小宝</div>
+        <div class="user-meta" id="dashAge">月龄 36 个月</div>
+      </div>
+      <div style="margin-left:auto;text-align:center">
+        <div style="font-size:12px;color:var(--text2)">综合</div>
+        <div style="font-size:24px;font-weight:800;color:var(--sky)">Lv.3</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:14px">今日概览</div>
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--coral)">12 分钟</div>
+          <div class="stat-label">训练时长</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--success)">3 次</div>
+          <div class="stat-label">完成次数</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--sunshine)">良好</div>
+          <div class="stat-label">今日评级</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">能力雷达</div>
+      <div style="height:200px"><canvas id="radarChart"></canvas></div>
+      <div class="level-row">
+        <div class="level-badge" style="background:rgba(108,92,231,0.1)"><span class="lbl">语言</span><br><span style="color:#6C5CE7">Lv.3</span></div>
+        <div class="level-badge" style="background:rgba(253,121,168,0.1)"><span class="lbl">社交</span><br><span style="color:#FD79A8">Lv.2</span></div>
+        <div class="level-badge" style="background:rgba(0,184,148,0.1)"><span class="lbl">认知</span><br><span style="color:#00B894">Lv.2</span></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">7 日正确率趋势</div>
+      <div style="height:180px"><canvas id="lineChart"></canvas></div>
+    </div>
+
+    <div class="action-row">
+      <button class="action-card" onclick="switchPage('plan')">
+        <div style="font-size:28px">📅</div>
+        <div style="margin-top:6px">训练计划</div>
+      </button>
+      <button class="action-card" onclick="switchPage('settings')">
+        <div style="font-size:28px">⚙️</div>
+        <div style="margin-top:6px">系统设置</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Plan -->
+  <div id="planPage" class="plan-page">
+    <div class="dash-appbar">
+      <div class="dash-title">训练计划</div>
+      <button class="back-btn" onclick="switchPage('dashboard')">←</button>
+    </div>
+    <div id="planDays"></div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settingsPage" class="settings-page">
+    <div class="dash-appbar">
+      <div class="dash-title">设置</div>
+      <button class="back-btn" onclick="switchPage('dashboard')">←</button>
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">孩子昵称</div>
+      <div class="setting-value">小宝</div>
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">月龄</div>
+      <div class="setting-value">36 个月</div>
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">语言沟通等级</div>
+      <div class="setting-value">Lv.3</div>
+      <input type="range" class="setting-slider" min="1" max="10" value="3" style="accent-color:#6C5CE7">
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">社交技能等级</div>
+      <div class="setting-value">Lv.2</div>
+      <input type="range" class="setting-slider" min="1" max="10" value="2" style="accent-color:#FD79A8">
+    </div>
+    <div class="setting-item">
+      <div class="setting-label">认知能力等级</div>
+      <div class="setting-value">Lv.2</div>
+      <input type="range" class="setting-slider" min="1" max="10" value="2" style="accent-color:#00B894">
+    </div>
+    <button class="auth-btn" style="background:var(--error);margin-top:16px" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+// ========== STATE ==========
+const state = {
+  mode: 'child',
+  parentAuth: false,
+  childName: '小宝',
+  childAge: 36,
+  languageLevel: 3,
+  socialLevel: 2,
+  cognitiveLevel: 2,
+  training: null,
+  dailyMinutes: 12,
+  sessions: 3,
+};
+
+// ========== TRAINING CONTENT ==========
+const questions = {
+  vocabulary: [
+    { q: '找一找苹果在哪里？', opts: ['🍎 苹果', '🍌 香蕉', '🍊 橘子', '🍉 西瓜'], answer: 0 },
+    { q: '哪个是小狗？', opts: ['🐱 小猫', '🐶 小狗', '🐰 小兔', '🐦 小鸟'], answer: 1 },
+    { q: '这是什么颜色？红色', opts: ['🔴 红色', '🔵 蓝色', '🟢 绿色', '🟡 黄色'], answer: 0 },
+    { q: '小朋友在做什么？', opts: ['🍚 吃饭', '😴 睡觉', '🏃 跑步', '🎨 画画'], answer: 0 },
+    { q: '这是什么天气？', opts: ['☀️ 晴天', '🌧️ 下雨', '❄️ 下雪', '💨 刮风'], answer: 1 },
+    { q: '哪个是交通工具？', opts: ['🚗 汽车', '🍎 苹果', '🪑 桌子', '🌸 花朵'], answer: 0 },
+    { q: '医生在哪里工作？', opts: ['🏥 医院', '🏫 学校', '🏪 超市', '🌳 公园'], answer: 0 },
+    { q: '哪个是正方形的？', opts: ['🟫 正方形', '⭕ 圆形', '🔺 三角形', '📏 长方形'], answer: 0 },
+    { q: '找一找哪个是杯子？', opts: ['☕ 杯子', '🍽️ 盘子', '🥄 勺子', '🥣 碗'], answer: 0 },
+    { q: '这是什么动物？大象', opts: ['🐘 大象', '🦒 长颈鹿', '🐻 熊', '🐒 猴子'], answer: 0 },
+  ],
+};
+
+// ========== MODE SWITCHING ==========
+function switchMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && mode === 'child') || (i === 1 && mode === 'parent'));
+  });
+  document.getElementById('childMode').classList.toggle('visible', mode === 'child');
+  document.getElementById('parentMode').classList.toggle('visible', mode === 'parent');
+
+  if (mode === 'parent') {
+    if (!state.parentAuth) showAuth();
+    else switchPage('dashboard');
+  } else {
+    buildModuleCards();
+  }
+}
+
+// ========== CHILD HOME ==========
+function buildModuleCards() {
+  const modules = [
+    {
+      id: 'language', icon: '🎤', title: '语言沟通', sub: '发音练习 · 词汇学习',
+      color: '#6C5CE7', bg: 'rgba(108,92,231,0.12)',
+      level: state.languageLevel,
+      subs: [
+        { id: 'pronunciation', icon: '🎙️', label: '发音练习' },
+        { id: 'vocabulary', icon: '📖', label: '词汇学习' },
+      ]
+    },
+    {
+      id: 'social', icon: '👥', title: '社交技能', sub: '情绪识别 · 社交故事',
+      color: '#FD79A8', bg: 'rgba(253,121,168,0.12)',
+      level: state.socialLevel,
+      subs: [
+        { id: 'emotion', icon: '😊', label: '情绪识别' },
+        { id: 'social_story', icon: '📚', label: '社交故事' },
+      ]
+    },
+    {
+      id: 'cognitive', icon: '🧠', title: '认知能力', sub: '注意力 · 逻辑思维',
+      color: '#00B894', bg: 'rgba(0,184,148,0.12)',
+      level: state.cognitiveLevel,
+      subs: [
+        { id: 'attention', icon: '👁️', label: '注意力训练' },
+        { id: 'logic', icon: '🧩', label: '逻辑思维' },
+      ]
+    },
+  ];
+
+  document.getElementById('moduleCards').innerHTML = modules.map(m => `
+    <div class="module-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:${m.bg}">${m.icon}</div>
+        <div>
+          <div class="card-title">${m.title}</div>
+          <div class="card-sub">${m.sub}</div>
+        </div>
+        <div class="card-level" style="background:${m.bg};color:${m.color}">Lv.${m.level}</div>
+      </div>
+      <div class="card-actions">
+        ${m.subs.map(s => `
+          <button class="sub-btn" style="background:${m.bg};color:${m.color}" onclick="startTraining('${m.id}', '${s.id}', '${s.label}')">
+            <span>${s.icon}</span>
+            <span>${s.label}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== TRAINING GAME ==========
+function startTraining(module, subModule, label) {
+  const qs = questions[subModule] || questions.vocabulary;
+  const round = qs.sort(() => Math.random() - 0.5).slice(0, 5);
+
+  state.training = {
+    module, subModule, label,
+    questions: round,
+    current: 0,
+    correct: 0,
+    answered: false,
+    total: round.length,
+  };
+
+  document.getElementById('childHome').style.display = 'none';
+  document.getElementById('trainingScreen').classList.add('visible');
+  document.getElementById('completionArea').classList.remove('visible');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const t = state.training;
+  if (!t) return;
+  const q = t.questions[t.current];
+  const progress = (t.current / t.total) * 100;
+
+  document.getElementById('trainProgress').style.width = progress + '%';
+  document.getElementById('trainProgressText').textContent = `${t.current + 1} / ${t.total}`;
+  t.answered = false;
+
+  document.getElementById('questionArea').innerHTML = `
+    <div class="question-card">
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options-grid">
+      ${q.opts.map((o, i) => `
+        <button class="option-btn" onclick="answerQuestion(${i})">
+          <span class="opt-icon">${o.split(' ')[0]}</span>
+          <span>${o.split(' ').slice(1).join(' ')}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function answerQuestion(index) {
+  const t = state.training;
+  if (!t || t.answered) return;
+  t.answered = true;
+
+  const q = t.questions[t.current];
+  const correct = index === q.answer;
+  if (correct) t.correct++;
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.style.pointerEvents = 'none';
+    if (i === q.answer) btn.classList.add('correct');
+    if (i === index && !correct) btn.classList.add('wrong');
+  });
+
+  setTimeout(() => {
+    t.current++;
+    if (t.current >= t.total) {
+      showCompletion();
+    } else {
+      renderQuestion();
+    }
+  }, 1200);
+}
+
+function showCompletion() {
+  const t = state.training;
+  const accuracy = t.correct / t.total * 100;
+  const stars = accuracy >= 90 ? 3 : accuracy >= 60 ? 2 : 1;
+  const msgs = { 3: '太棒了！全部正确！', 2: '做得很好！继续加油！', 1: '加油！你可以的！' };
+
+  document.getElementById('questionArea').innerHTML = '';
+  document.getElementById('trainProgress').style.width = '100%';
+  document.getElementById('trainProgressText').textContent = `${t.total} / ${t.total}`;
+
+  document.getElementById('completionArea').innerHTML = `
+    <div class="completion-screen visible">
+      <div class="completion-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="completion-msg">${msgs[stars]}</div>
+      <div class="completion-score">正确 ${t.correct} / ${t.total} · 得分 ${Math.round(accuracy)}</div>
+      <div class="completion-btns">
+        <button class="btn-primary" onclick="retryTraining()">再来一次</button>
+        <button class="btn-secondary" onclick="endTraining()">返回首页</button>
+      </div>
+    </div>
+  `;
+
+  if (accuracy >= 80) spawnConfetti();
+}
+
+function retryTraining() {
+  startTraining(state.training.module, state.training.subModule, state.training.label);
+}
+
+function endTraining() {
+  state.training = null;
+  document.getElementById('trainingScreen').classList.remove('visible');
+  document.getElementById('childHome').style.display = 'block';
+  buildModuleCards();
+}
+
+function spawnConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti';
+  const colors = ['#FF6B6B','#4ECDC4','#FFE66D','#A78BFA','#FD79A8','#00B894'];
+  for (let i = 0; i < 50; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.top = -(Math.random() * 100) + 'px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.width = (8 + Math.random() * 10) + 'px';
+    piece.style.height = (8 + Math.random() * 10) + 'px';
+    container.appendChild(piece);
+  }
+  document.body.appendChild(container);
+  setTimeout(() => container.remove(), 3000);
+}
+
+// ========== PARENT AUTH ==========
+function showAuth() {
+  document.querySelectorAll('#parentMode > div').forEach(d => d.classList.remove('visible'));
+  document.getElementById('authScreen').classList.add('visible');
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+function setupAccount() {
+  document.querySelectorAll('#parentMode > div').forEach(d => d.classList.remove('visible'));
+  document.getElementById('setupScreen').classList.add('visible');
+  document.getElementById('setupScreen').style.display = 'flex';
+}
+
+function verifyPin() {
+  const pin = document.getElementById('pinInput').value;
+  if (pin.length < 4) {
+    document.getElementById('authError').textContent = 'PIN 码至少 4 位';
+    return;
+  }
+  // Demo: any 4+ digit PIN works
+  state.parentAuth = true;
+  document.getElementById('authError').textContent = '';
+  document.getElementById('pinInput').value = '';
+  switchPage('dashboard');
+}
+
+function doSetup() {
+  const name = document.getElementById('setupName').value.trim();
+  const pin = document.getElementById('setupPin').value;
+  if (!name) { document.getElementById('setupError').textContent = '请输入孩子昵称'; return; }
+  if (pin.length < 4) { document.getElementById('setupError').textContent = 'PIN 码至少 4 位'; return; }
+
+  state.childName = name;
+  state.parentAuth = true;
+  document.getElementById('setupError').textContent = '';
+  document.getElementById('dashName').textContent = name;
+  showToast('账户创建成功！');
+  switchPage('dashboard');
+}
+
+function logout() {
+  state.parentAuth = false;
+  switchPage('auth');
+  document.querySelectorAll('#parentMode > div').forEach(d => { d.classList.remove('visible'); d.style.display = 'none'; });
+  document.getElementById('authScreen').classList.add('visible');
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+// ========== PAGE SWITCHING ==========
+function switchPage(page) {
+  const pages = ['authScreen', 'setupScreen', 'dashboard', 'planPage', 'settingsPage'];
+  pages.forEach(p => {
+    const el = document.getElementById(p);
+    el.classList.remove('visible');
+    el.style.display = 'none';
+  });
+
+  if (page === 'auth') {
+    document.getElementById('authScreen').classList.add('visible');
+    document.getElementById('authScreen').style.display = 'flex';
+  } else if (page === 'dashboard') {
+    document.getElementById('dashboard').classList.add('visible');
+    document.getElementById('dashboard').style.display = 'block';
+    setTimeout(initCharts, 100);
+  } else if (page === 'plan') {
+    document.getElementById('planPage').classList.add('visible');
+    document.getElementById('planPage').style.display = 'block';
+    buildPlanDays();
+  } else if (page === 'settings') {
+    document.getElementById('settingsPage').classList.add('visible');
+    document.getElementById('settingsPage').style.display = 'block';
+  }
+}
+
+// ========== CHARTS ==========
+function initCharts() {
+  // Radar
+  const radarCtx = document.getElementById('radarChart');
+  if (radarCtx && !radarCtx._chart) {
+    radarCtx._chart = new Chart(radarCtx, {
+      type: 'radar',
+      data: {
+        labels: ['语言沟通', '社交技能', '认知能力'],
+        datasets: [{
+          data: [state.languageLevel * 10, state.socialLevel * 10, state.cognitiveLevel * 10],
+          backgroundColor: 'rgba(45,90,142,0.2)',
+          borderColor: '#2D5A8E',
+          borderWidth: 2,
+          pointBackgroundColor: '#2D5A8E',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, backdropColor: 'transparent' } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  // Line
+  const lineCtx = document.getElementById('lineChart');
+  if (lineCtx && !lineCtx._chart) {
+    const days = ['6/13','6/14','6/15','6/16','6/17','6/18','6/19'];
+    lineCtx._chart = new Chart(lineCtx, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [{
+          data: [65, 70, 55, 80, 75, 85, 78],
+          borderColor: '#2D5A8E',
+          backgroundColor: 'rgba(45,90,142,0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#2D5A8E',
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+}
+
+// ========== PLAN ==========
+function buildPlanDays() {
+  const dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const today = new Date().getDay(); // 0=Sun
+  const plans = {
+    1: [
+      { module: 'language', label: '语言沟通', color: '#6C5CE7', min: 15 },
+    ],
+    2: [
+      { module: 'social', label: '社交技能', color: '#FD79A8', min: 10 },
+    ],
+    3: [
+      { module: 'language', label: '语言沟通', color: '#6C5CE7', min: 15 },
+      { module: 'cognitive', label: '认知能力', color: '#00B894', min: 10 },
+    ],
+    4: [
+      { module: 'social', label: '社交技能', color: '#FD79A8', min: 10 },
+    ],
+    5: [
+      { module: 'language', label: '语言沟通', color: '#6C5CE7', min: 15 },
+      { module: 'cognitive', label: '认知能力', color: '#00B894', min: 15 },
+    ],
+  };
+
+  document.getElementById('planDays').innerHTML = dayNames.map((name, i) => {
+    const dayPlans = plans[i] || [];
+    const isToday = i === today;
+    return `
+      <div class="plan-day ${isToday ? 'today' : ''}">
+        <div class="plan-day-header">
+          <div class="plan-day-badge">${name}</div>
+          ${isToday ? '<span style="font-size:12px;color:var(--parent-primary);font-weight:600">今天</span>' : ''}
+        </div>
+        ${dayPlans.length === 0
+          ? '<div style="font-size:13px;color:var(--text3);padding:4px 12px">休息日</div>'
+          : dayPlans.map(p => `
+            <div class="plan-item" style="background:${p.color}10">
+              <div class="plan-dot" style="background:${p.color}"></div>
+              <span style="flex:1">${p.label}</span>
+              <span style="font-size:13px;color:var(--text2)">${p.min} 分钟</span>
+            </div>
+          `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 2000);
+}
+
+// ========== INIT ==========
+buildModuleCards();
+</script>
+</body>
+</html>
